@@ -37,4 +37,25 @@ class ControllerSignalement extends Controller {
                 'menu' => 'liste_signalements'
             ));
     }
+
+    public function traiterSignalement() {
+        if(!isset($_SESSION['id_compte'])
+            ||(int) ($_SESSION['est_admin']??0) !==1){
+         throw new Exception("Accès non autorisé : cette page est réservée aux adminsitrateurs"); 
+         }
+        try{
+        $id_signalement = isset($_GET['id'])?$_GET['id']:null;
+        $id_cible = isset($_GET['id_cible'])?$_GET['id_cible']:null;
+        $action = isset($_GET['action'])?$_GET['action']:null;
+        $managerSignalement = new SignalementDao($this->getPdo());
+        $managerSignalement->traiterSignalement($action, $id_signalement, $id_cible);        
+        // Redirige vers la liste des signalements après le signalement
+         header('Location: index.php?controleur=signalement&methode=lister');
+            exit();
+        }catch(Exception $e){
+            echo $e->getMessage();
+            echo"<br> <a href='index.php?controleur=compte&methode=lister'> Retour à la gestion des comptes</a>";
+        }
+
+    }
 }

@@ -11,10 +11,24 @@
                     <h2>Utilisateur signalé: {{ signalement.pseudo_cible }}</h2><br><br>
                     <h3>Vidéo: {% if signalement.id_video != null %} {{signalement.titre_video}} {% else %} Aucune vidéo liée {% endif %}</h3><br><br>
                     <h3>raison du signalement: {{ signalement.raison }}</h3><br><br>
-                    <button>Signaler</button>
-                    <button>Bannir</button>
-                    <button>Ignorer</button>
-                    <button>Supprimer la vidéo</button>
+
+                    {{signalement.id_cible}}
+
+                    <form action="index.php?controleur=signalement&methode=traiterSignalement&id={{signalement.id}}&id_cible={{signalement.id_cible}}&action=avertir" method="POST" onsubmit="return confirm('Voulez-vous vraiment avertir {{ signalement.pseudo_cible }} ?');">
+                        <button type="submit">Avertir</button>
+                    </form>
+                    <form action="index.php?controleur=signalement&methode=traiterSignalement&id={{signalement.id}}&id_cible={{signalement.id_cible}}&action=bannir" method="POST" onsubmit="return confirm('Voulez-vous vraiment bannir {{ signalement.pseudo_cible }} ?');">
+                        <button type="submit">Bannir</button>
+                    </form>
+                    <form action="index.php?controleur=signalement&methode=traiterSignalement&id={{signalement.id}}&id_cible={{signalement.id_cible}}&action=ignorer" method="POST" onsubmit="return confirm('Voulez-vous vraiment ignorer ce signalement ?');">
+                        <button type="submit">Ignorer</button>
+                    </form>
+                    <!-- bouton vide, fonction à ajouter -->
+                    <form action="" method="POST" onsubmit="return confirm('Voulez-vous vraiment supprimer cette vidéo ?');">
+                        <button type="submit">Supprimer la vidéo</button>
+                    </form>
+                    
+
                 </div>            
             </div>            
         </main>

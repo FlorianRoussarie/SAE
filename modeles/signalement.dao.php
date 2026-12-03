@@ -71,15 +71,34 @@ class SignalementDao {
         return $signalements;
     }
 
-    /*public function traiterSignalement($action, $id_cible) {
-        if ($action = "bannir") {
-            
-        }
-        if ($action = "signaler") {
+    //traitement des signalements
+    public function traiterSignalement($action, $id, $id_cible) {
+        
+    $managerCompte =new CompteDAO($this->getPdo());
 
-        }
-        if ($action = "ignorer") {
 
+    if ($action == "bannir") {
+        $managerCompte->bannir($id_cible);
+
+        $sql = "UPDATE Signalement SET statut = \"traite\" WHERE id = :id";
+        $pdoStatement = $this->pdo->prepare($sql);
+        $pdoStatement->execute(array("id" => $id));
+        echo "Bannissement effectué. <br> <a class=\"btn btn-primary\" href=\"index.php?controleur=signalement&methode=lister\">Liste des signalements</a>";
         }
-    }*/
+    else if ($action == "avertir") {
+        $managerCompte->avertir($id_cible);
+
+        $sql = "UPDATE Signalement SET statut = \"traite\" WHERE id = :id";
+        $pdoStatement = $this->pdo->prepare($sql);
+        $pdoStatement->execute(array("id" => $id));
+        }
+    else if ($action == "ignorer") {
+        $sql = "UPDATE Signalement SET statut = \"ignore\" WHERE id = :id";
+        $pdoStatement = $this->pdo->prepare($sql);
+        $pdoStatement->execute(array("id" => $id));
+        }
+    else {
+        echo "erreur: cette action n'existe pas";
+        }
+    }
 }
