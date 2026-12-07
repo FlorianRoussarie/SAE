@@ -323,7 +323,7 @@ class ControllerVideo extends Controller
         $dossierVideos = realpath(dirname(__DIR__) . '/videos');
         $fichier = realpath(dirname(__DIR__) . '/' . $video->getCheminVideo());
 
-        if ($dissierVideos != false && $fichier !== false && strpos($fichier, $dossierVideo . DIRECTORY_SEPARATOR) === 0 && !@unlink($fichier)) {
+        if ($dossierVideos != false && $fichier !== false && strpos($fichier, $dossierVideos . DIRECTORY_SEPARATOR) === 0 && !@unlink($fichier)) {
             error_log('Impossible de supprimer le fichier de la vidéo' . $idVideo);
         }        
 
