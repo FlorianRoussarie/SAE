@@ -263,11 +263,6 @@ class ControllerVideo extends Controller
     {
         $this->verifierConnexion();
 
-        if ((int) ($_SESSION['est_admin'] ?? 0) !== 1) {
-            http_response_code(403);
-            throw new Exception("Accès réservé aux administrateurs.");
-        }
-
         if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
             http_response_code(405);
             throw new Exception("Méthode non autorisée.");
@@ -304,15 +299,37 @@ class ControllerVideo extends Controller
         );
 
         $managerVideo = new VideoDAO($this->getPdo());
+        $video = $managerVideo->find($idVideo);
+
+        if ($video === null) {
+            http_response_code(404);
+            throw new Exception("Video introuvable.");
+        }
+
+        $estAdmin = (int) ($_SESSION['est_admin'] ?? 0) === 1;
+        $estAuteur = $video->getIdAuteur() === (int) $_SESSION['id_compte'];
+
+        if (!$estAdmin && !$estAuteur) {
+            http_response_code(403);
+            throw new Exception("Vous ne pouvez pas supprimer cette vidéo.");
+        }
+
         $supprimee = $managerVideo->supprimer($idVideo);
 
         if (!$supprimee) {
             throw new Exception("Video introuvable.");
         }
 
+        $dossierVideos = realpath(dirname(__DIR__) . '/videos');
+        $fichier = realpath(dirname(__DIR__) . '/' . $video->getCheminVideo());
+
+        if ($dissierVideos != false && $fichier !== false && strpos($fichier, $dossierVideo . DIRECTORY_SEPARATOR) === 0 && !@unlink($fichier)) {
+            error_log('Impossible de supprimer le fichier de la vidéo' . $idVideo);
+        }        
+
         unset($_SESSION['csrf_suppression']);
 
-        if ($idSignalement !== false) {
+        if ($estAdmin && $idSignalement !== false) {
             $destination = 'index.php?controleur=signalement&methode=afficher&id=' . $idSignalement;
         } else {
             $destination = 'index.php?controleur=video&methode=afficher';
