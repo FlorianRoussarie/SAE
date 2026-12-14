@@ -1,4 +1,28 @@
 <?php
+/**
+ * @file    signalement.class.php
+ * @author  Nino CLAUDEPIERRE--LASSALLE
+ * @brief   Définit une classe permettant de représenter un signalement
+ *          effectué par un utilisateur, avec sa raison, sa date, son statut
+ *          ainsi que les identifiants de la vidéo, de l'auteur et de la cible
+ *          concernés par le signalement.
+ * @version 0.1
+ * @date    14/12/2026
+ */
+
+/**
+ * @brief Classe Signalement permettant de représenter un signalement dans SHARE.
+ *
+ * @details Cette classe permet de gérer les informations relatives à un
+ * signalement effectué sur la plateforme, notamment son identifiant,
+ * sa raison, sa date de création et son statut.
+ *
+ * Elle permet également d'identifier la vidéo concernée par le signalement,
+ * ainsi que les comptes de l'auteur du signalement et de l'utilisateur ciblé.
+ *
+ * Cette classe représente les données métier d'un signalement et ne contient
+ * aucun accès direct à la base de données.
+ */
 class Signalement {
 
     private int|null $id;

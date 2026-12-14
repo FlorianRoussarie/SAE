@@ -1,5 +1,30 @@
 <?php
-/** @brief Singleton de connexion MySQL utilisé par les contrôleurs. */
+/**
+ * @file    bd.class.php
+ * @author  Florian ROUSSARIE
+ * @brief   Définit une classe permettant de gérer la connexion à la base de
+ *          données MySQL à l'aide du modèle Singleton.
+ * @version 0.1
+ * @date    14/12/2026
+ */
+
+/**
+ * @brief Classe permettant de gérer la connexion à la base de données MySQL de SHARE.
+ *
+ * @details Cette classe utilise le patron de conception Singleton afin de garantir
+ * qu'une seule instance de connexion à la base de données soit créée et partagée
+ * dans toute l'application.
+ *
+ * Elle établit une connexion avec la base de données à partir des informations
+ * de configuration chargées depuis le fichier .env et configure PDO pour gérer
+ * les erreurs sous forme d'exceptions.
+ *
+ * Elle fournit un accès à la connexion partagée et empêche la création de plusieurs
+ * instances, le clonage et la désérialisation de l'objet.
+ *
+ * Cette classe est notamment utilisée par les contrôleurs pour accéder à la base
+ * de données à travers les différents DAO de l'application.
+ */
 class Bd
 {
     private static ?Bd $instance = null;

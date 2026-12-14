@@ -5,7 +5,7 @@ composer.lock
 package-lock.json
 
 # Secrets : accès à la base de données
-.env
+config/.env
 
 # Vidéos envoyées par les utilisateurs
 /videos/*
@@ -13,4 +13,3 @@ package-lock.json
 
 # Documentation Doxygen
 /docs
-

@@ -1,5 +1,27 @@
 <?php
+/**
+ * @file    video.class.php
+ * @author  Guilherme GRAVE SALGUEIRO
+ * @brief   Définit une classe permettant de représenter une vidéo avec ses
+ *          informations principales : titre, description, chemin du fichier,
+ *          taille du fichier et identifiant de son auteur.
+ * @version 0.1
+ * @date    14/12/2026
+ */
 
+/**
+ * @brief Classe Video permettant de représenter une vidéo publiée sur SHARE.
+ *
+ * @details Cette classe permet de gérer les informations relatives à une vidéo,
+ * notamment son identifiant, son titre, sa description, son chemin de stockage
+ * et sa taille en octets.
+ *
+ * Elle permet également d'associer chaque vidéo au compte de son auteur grâce
+ * à son identifiant.
+ *
+ * Cette classe représente les données métier d'une vidéo et ne contient
+ * aucun accès direct à la base de données.
+ */
 class Video{
     // ATTRIBUTS
     private ?int $id;

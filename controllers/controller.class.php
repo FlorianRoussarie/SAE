@@ -1,5 +1,34 @@
 <?php
-/** @brief Services communs aux contrôleurs MVC de SHARE. */
+/**
+ * @file    controller.class.php
+ * @author  Florian ROUSSARIE
+ * @author  Tao CASSAT
+ * @brief   Définit la classe mère des contrôleurs de l'application SHARE.
+ *          Elle centralise les services communs du modèle MVC : gestion de
+ *          la connexion à la base de données, initialisation de Twig,
+ *          récupération des paramètres GET et POST, exécution des méthodes
+ *          demandées et vérification de l'authentification des utilisateurs.
+ * @version 0.1
+ * @date    14/12/2026
+ */
+
+/**
+ * @brief Classe mère regroupant les services communs aux contrôleurs MVC de SHARE.
+ *
+ * @details Cette classe permet de centraliser les fonctionnalités communes aux
+ * différents contrôleurs de l'application.
+ *
+ * Elle assure la gestion de la connexion à la base de données, l'accès à
+ * l'environnement Twig et la récupération des paramètres des requêtes HTTP GET
+ * et POST.
+ *
+ * Elle permet également de vérifier qu'un utilisateur est connecté avant de lui
+ * autoriser l'accès à certaines fonctionnalités et d'appeler dynamiquement les
+ * méthodes des contrôleurs.
+ *
+ * Elle sert de classe mère aux autres contrôleurs de l'application, qui héritent
+ * ainsi de ses fonctionnalités communes.
+ */
 class Controller
 {
     private ?PDO $pdo;

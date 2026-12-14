@@ -1,0 +1,26 @@
+# Doxyfile généré pour le projet SAE (application SHARE)
+
+PROJECT_NAME           = "SAE"
+OUTPUT_DIRECTORY       = docs
+
+INPUT                  = .
+RECURSIVE              = YES
+FILE_PATTERNS          = *.php
+
+EXCLUDE                = vendor config node_modules output .git
+EXCLUDE_PATTERNS       = */vendor/* */node_modules/* */config/* */.git/* */output/*
+
+GENERATE_HTML          = YES
+GENERATE_LATEX         = YES
+GENERATE_MAN           = NO
+GENERATE_RTF           = NO
+GENERATE_XML           = NO
+
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = YES
+EXTRACT_STATIC         = YES
+
+OPTIMIZE_OUTPUT_JAVA   = NO
+QUIET                  = NO
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = YES

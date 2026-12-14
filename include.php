@@ -1,11 +1,16 @@
 <?php
 /**
- * @file include.php
- * @brief Code commun à toutes les pages, inclus en haut de index.php.
- *
- * @details Ordre des inclusions (à respecter) :
- * session → autoload Composer → .env → config.yml → Twig → Bd → contrôleurs → modèles.
- * Chaque nouveau fichier de classe doit être ajouté ici avec require_once.
+ * @file    include.php
+ * @author  Florian ROUSSARIE
+ * @brief   Regroupe les inclusions et initialisations communes à l'ensemble
+ *          de l'application SHARE. Assure le démarrage de la session,
+ *          le chargement des dépendances Composer, la récupération des
+ *          variables d'environnement, le chargement de la configuration,
+ *          l'initialisation de Twig et de la connexion à la base de données,
+ *          ainsi que l'inclusion des contrôleurs et des modèles nécessaires
+ *          au fonctionnement de l'application.
+ * @version 0.1
+ * @date    14/12/2026
  */
 
 //Démarrage de la session (avant tout affichage)

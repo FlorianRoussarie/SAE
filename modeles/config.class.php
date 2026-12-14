@@ -1,7 +1,28 @@
 <?php
+/**
+ * @file    config.class.php
+ * @author  Florian ROUSSARIE
+ * @brief   Définit une classe Singleton permettant de charger et de gérer
+ *          les paramètres de configuration de l'application depuis un fichier
+ *          YAML, notamment le préfixe des tables de la base de données.
+ * @version 0.1
+ * @date    14/12/2026
+ */
+
 use Symfony\Component\Yaml\Yaml;
 
-/** @brief Singleton de chargement de la configuration YAML existante. */
+/**
+ * @brief Classe Config permettant de charger et de gérer la configuration de SHARE.
+ *
+ * @details Cette classe permet de récupérer les paramètres de configuration
+ * de l'application à partir d'un fichier YAML (config.yml).
+ *
+ * Elle utilise le modèle Singleton afin de garantir une gestion centralisée
+ * de la configuration et d'éviter la création de plusieurs instances.
+ *
+ * Elle permet notamment de récupérer le préfixe des tables de la base de
+ * données utilisé dans les requêtes SQL.
+ */
 class Config
 {
     private static ?Config $instance = null;

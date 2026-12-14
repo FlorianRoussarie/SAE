@@ -1,7 +1,34 @@
 <?php
+/**
+ * @file    video.dao.php
+ * @author  Guilherme GRAVE SALGUEIRO
+ * @author  Alexandra TAJAN
+ * @author  Victoria BONAERT
+ * @author  Tao CASSAT
+ * @brief   Définit une classe permettant d'effectuer les opérations d'accès
+ *          aux données des vidéos : récupération d'une vidéo aléatoire,
+ *          recherche par identifiant, enregistrement de nouvelles vidéos,
+ *          récupération des comptes et suppression de vidéos.
+ * @version 0.1
+ * @date    14/12/2026
+ */
+
 
 /**
- * @brief Accès aux vidéos dans la base de données.
+ * @brief Classe VideoDAO permettant d'accéder aux données des vidéos de SHARE.
+ *
+ * @details Cette classe assure les interactions entre l'application et la table
+ * Video de la base de données.
+ *
+ * Elle permet de récupérer une vidéo à partir de son identifiant, de sélectionner
+ * des vidéos de manière aléatoire, d'enregistrer les métadonnées d'une nouvelle
+ * vidéo et de supprimer une vidéo existante.
+ *
+ * Elle permet également de récupérer les comptes enregistrés dans la base
+ * de données.
+ *
+ * Cette classe utilise PDO pour exécuter les requêtes SQL et manipuler
+ * les données des vidéos sous forme d'objets Video.
  */
 class VideoDAO
 {

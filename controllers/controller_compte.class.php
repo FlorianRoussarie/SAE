@@ -1,5 +1,35 @@
 <?php
-/** @brief Inscription, connexion et déconnexion des comptes SHARE. */
+/**
+ * @file    controller_compte.class.php
+ * @author  Florian ROUSSARIE
+ * @author  Tao CASSAT
+ * @author  Victoria BONAERT
+ * @brief   Définit le contrôleur permettant de gérer les comptes utilisateurs
+ *          SHARE : inscription, validation des informations personnelles,
+ *          connexion, déconnexion, gestion des sessions et administration
+ *          des comptes avec les fonctionnalités de bannissement et
+ *          de débannissement des utilisateurs.
+ * @version 0.1
+ * @date    14/12/2026
+ */
+
+/**
+ * @brief Contrôleur permettant de gérer les comptes utilisateurs de SHARE.
+ *
+ * @details Cette classe permet de gérer les différentes opérations liées aux comptes
+ * utilisateurs, telles que l'inscription, la connexion, la déconnexion et la gestion
+ * des comptes par les administrateurs.
+ *
+ * Elle assure la validation des informations saisies lors de l'inscription et de la
+ * connexion, la sécurisation des mots de passe par hachage, ainsi que la gestion des
+ * sessions utilisateurs.
+ *
+ * Elle permet également aux administrateurs de consulter la liste des comptes et
+ * de bannir ou débannir un utilisateur.
+ *
+ * Cette classe hérite de Controller et utilise CompteDAO pour communiquer avec
+ * la base de données, ainsi que Twig pour afficher les différentes vues.
+ */
 class ControllerCompte extends Controller
 {
     private const MOTIF_NOM = '\p{L}[\p{L}\p{M}]*(?:(?:[ \'’]|-{1,2})\p{L}[\p{L}\p{M}]*)*';
@@ -121,7 +151,7 @@ class ControllerCompte extends Controller
         $regexMdp = '/\A(?=.*\p{Lu})(?=.*\p{Ll})(?=.*[0-9])(?=.*[^\p{L}\p{N}\s]).{8,}\z/us';
         if (preg_match($regexMdp, $mdp) !== 1 || strpos($mdp, "\0") !== false) {
             $erreurs['mdp'] = 'Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial.';
-        } elseif (PASSWORD_DEFAULT === PASSWORD_BCRYPT && strlen($mdp) > 72) {
+        } elseif (PASSWORD_DEFAULT === PASSWORD_BCRYPT && strlen($mdp) > 72) { // PASSWORD_ARGON2I
             $erreurs['mdp'] = 'Le mot de passe est trop long. Choisissez un mot de passe plus court.';
         }
         if ($confirmationMdp === '' || $mdp !== $confirmationMdp) {
@@ -151,7 +181,7 @@ class ControllerCompte extends Controller
                     $erreurs[$champ] = $messagesDoublons[$champ];
                 }
                 if (empty($erreurs)) {
-                    $compte->setMdp(password_hash($mdp, PASSWORD_DEFAULT));
+                    $compte->setMdp(password_hash($mdp, PASSWORD_DEFAULT)); // PASSWORD_ARGON2I
                     $managerCompte->enregistrerCompte($compte);
                     // Message temporaire uniquement : aucune authentification automatique.
                     $_SESSION['inscription_reussie'] = true;

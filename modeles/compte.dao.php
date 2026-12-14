@@ -1,5 +1,31 @@
 <?php
-/** @brief Accès aux comptes pour la seule création de compte. */
+/**
+ * @file    compte.dao.php
+ * @author  Florian ROUSSARIE
+ * @author  Victoria BONAERT
+ * @brief   Définit une classe permettant d'effectuer les opérations d'accès
+ *          aux données des comptes utilisateurs SHARE : recherche par adresse
+ *          e-mail, détection des doublons, création de compte, bannissement
+ *          et débannissement des utilisateurs.
+ * @version 0.1
+ * @date    14/12/2026
+ */
+
+/**
+ * @brief Classe CompteDao permettant d'accéder aux données des comptes de SHARE.
+ *
+ * @details Cette classe assure les interactions entre l'application et la table
+ * Compte de la base de données. Elle permet notamment de rechercher un compte
+ * à partir de son adresse e-mail, de vérifier l'existence de doublons avant
+ * une inscription et d'enregistrer un nouveau compte.
+ *
+ * Elle permet également de gérer les sanctions appliquées aux utilisateurs,
+ * notamment le bannissement et le débannissement d'un compte, en tenant compte
+ * des restrictions liées aux comptes administrateurs.
+ *
+ * Cette classe utilise PDO pour exécuter les requêtes SQL et manipuler
+ * les données des comptes sous forme d'objets Compte.
+ */
 class CompteDao
 {
     private ?PDO $pdo;

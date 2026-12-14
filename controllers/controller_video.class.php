@@ -1,7 +1,38 @@
 <?php
+/**
+ * @file    controller_video.class.php
+ * @author  Guilherme GRAVE SALGUEIRO
+ * @author  Alexandra TAJAN
+ * @brief   Définit le contrôleur permettant de gérer les vidéos de
+ *          l'application SHARE : affichage et défilement aléatoire des vidéos,
+ *          publication de nouvelles vidéos avec validation des fichiers
+ *          envoyés, enregistrement des métadonnées et suppression des vidéos
+ *          par leur auteur ou par un administrateur.
+ * @version 0.1
+ * @date    14/12/2026
+ */
 
 /**
- * @brief Contrôleur permettant de gérer les vidéos.
+ * @brief Contrôleur permettant de gérer les vidéos de SHARE.
+ *
+ * @details Cette classe permet de gérer les différentes opérations liées aux vidéos,
+ * telles que leur affichage, leur publication et leur suppression.
+ *
+ * Elle permet d'afficher une vidéo sélectionnée ou tirée au hasard, ainsi que de
+ * proposer une autre vidéo pour assurer le défilement du contenu.
+ *
+ * Elle permet également aux utilisateurs connectés de publier des vidéos en
+ * renseignant un titre et une description, puis en envoyant un fichier vidéo.
+ * Les fichiers transmis sont vérifiés avant leur stockage et leurs métadonnées
+ * sont enregistrées dans la base de données.
+ *
+ * La suppression d'une vidéo est autorisée à son auteur ou à un administrateur.
+ * Elle entraîne également la suppression du fichier correspondant dans le stockage
+ * de l'application.
+ *
+ * Cette classe hérite de Controller et utilise VideoDAO pour communiquer avec
+ * la base de données, la classe Video pour manipuler les informations des vidéos
+ * et Twig pour afficher les différentes vues.
  */
 class ControllerVideo extends Controller
 {

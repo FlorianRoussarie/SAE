@@ -1,5 +1,31 @@
 <?php
+/**
+ * @file    controller_signalement.class.php
+ * @author  Nino CLAUDEPIERRE--LASSALLE
+ * @brief   Définit le contrôleur permettant de gérer les signalements dans
+ *          l'application SHARE : affichage du détail d'un signalement et
+ *          consultation de la liste des signalements. Ces fonctionnalités
+ *          sont accessibles uniquement aux administrateurs.
+ * @version 0.1
+ * @date    14/12/2026
+ */
 
+/**
+ * @brief Contrôleur permettant de gérer les signalements de SHARE.
+ *
+ * @details Cette classe permet aux administrateurs de consulter les signalements
+ * effectués sur les vidéos ou les contenus de l'application.
+ *
+ * Elle permet d'afficher les informations détaillées d'un signalement à partir
+ * de son identifiant, ainsi que de consulter la liste de tous les signalements
+ * enregistrés dans la base de données.
+ *
+ * L'accès à ces fonctionnalités est réservé aux administrateurs connectés.
+ *
+ * Cette classe hérite de Controller et utilise SignalementDAO pour récupérer
+ * les signalements dans la base de données, ainsi que Twig pour afficher
+ * les différentes vues.
+ */
 class ControllerSignalement extends Controller {
 
     //constructeur

@@ -1,4 +1,32 @@
 <?php
+/**
+ * @file    signalement.dao.php
+ * @author  Nino CLAUDEPIERRE--LASSALLE
+ * @brief   Définit une classe permettant d'effectuer les opérations d'accès
+ *          aux données des signalements : recherche d'un signalement par son
+ *          identifiant, récupération de l'ensemble des signalements et
+ *          transformation des résultats SQL en objets Signalement.
+ * @version 0.1
+ * @date    14/12/2026
+ */
+
+/**
+ * @brief Classe SignalementDao permettant d'accéder aux données des signalements de SHARE.
+ *
+ * @details Cette classe assure les interactions entre l'application et la table
+ * Signalement de la base de données.
+ *
+ * Elle permet de rechercher un signalement à partir de son identifiant ou de
+ * récupérer l'ensemble des signalements enregistrés. Les résultats des requêtes
+ * peuvent ensuite être transformés en objets Signalement grâce aux méthodes
+ * d'hydratation.
+ *
+ * Les requêtes SQL utilisent également des jointures avec les tables Compte
+ * et Video afin de récupérer les informations associées aux signalements,
+ * notamment les pseudos des utilisateurs concernés et le titre de la vidéo.
+ *
+ * Cette classe utilise PDO pour exécuter les requêtes SQL.
+ */
 class SignalementDao {
     private ?PDO $pdo;
 

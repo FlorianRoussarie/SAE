@@ -1,5 +1,27 @@
 <?php
-/** @brief Données métier d'un compte SHARE, sans accès SQL. */
+/**
+ * @file    compte.class.php
+ * @author  Florian ROUSSARIE
+ * @brief   Définit une classe permettant de représenter un compte utilisateur
+ *          SHARE avec ses informations personnelles et ses droits d'accès.
+ * @version 0.1
+ * @date    14/12/2026
+ */
+
+/**
+ * @brief Classe Compte permettant de représenter un utilisateur de SHARE.
+ *
+ * @details Cette classe permet de gérer les informations personnelles et les
+ * informations de connexion d'un compte utilisateur, telles que son identifiant,
+ * son pseudo, son prénom, son nom, son adresse e-mail, son numéro de téléphone,
+ * son mot de passe, sa date de naissance et son adresse postale.
+ *
+ * Elle contient également des informations relatives à la gestion du compte,
+ * notamment son statut (actif ou banni) et son rôle d'administrateur.
+ *
+ * Cette classe représente les données métier d'un compte et ne contient
+ * aucun accès direct à la base de données.
+ */
 class Compte
 {
     private ?int $id;
@@ -186,4 +208,3 @@ class Compte
         $this->est_admin = $est_admin;
     }
 }
-

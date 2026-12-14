@@ -1,12 +1,15 @@
 <?php
 /**
- * @file index.php
- * @brief Point d'entrée unique de l'application Share (contrôleur frontal).
- *
- * @details Toutes les URL passent par ce fichier avec deux paramètres GET :
- * - controleur : le nom de l'objet (ex. "video" pour ControllerVideo) ;
- * - methode : la méthode du contrôleur à appeler (ex. "afficher").
- * Exemple : index.php?controleur=video&methode=afficher&id_video=3
+ * @file    index.php
+ * @author  Florian ROUSSARIE
+ * @author  À compléter
+ * @brief   Définit le point d'entrée unique de l'application SHARE et joue
+ *          le rôle de contrôleur frontal. Récupère les paramètres de
+ *          navigation transmis dans l'URL, détermine le contrôleur et la
+ *          méthode à exécuter, gère l'affichage de la page d'accueil par
+ *          défaut et centralise la gestion des exceptions.
+ * @version 0.1
+ * @date    14/12/2026
  */
 
 //Ajout du code commun à toutes les pages
