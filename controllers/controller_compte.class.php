@@ -304,10 +304,10 @@ class ControllerCompte extends Controller
         }
         return $dateLimite->format('Y-m-d');
     }
-    //Permet de bannir un utilisateur ciblé "
+    //Permet de bannir un utilisateur ciblé 
     public function bannir() {
         if(($_SERVER['REQUEST_METHOD']??'')!== 'POST'){
-            throw new Exception('Méthode non autorisé');
+            throw new Exception('Méthode non autorisée');
         }
         //Vérifiaction que l'utilisateur est bien un administrateur
         if(!isset($_SESSION['id_compte'])
@@ -329,6 +329,37 @@ class ControllerCompte extends Controller
         $managerCompte->bannir($id);  
         // Redirige vers la liste des compte après le signalement
          header('Location: index.php?controleur=compte&methode=lister');
+            exit();
+        }catch(Exception $e){
+            echo $e->getMessage();
+            echo"<br> <a href='index.php?controleur=compte&methode=lister'> Retour à la gestion des comptes</a>";
+        }
+    }
+    //Permet d'avertir un utilisateur ciblé 
+    public function avertir() {
+        if(($_SERVER['REQUEST_METHOD']??'')!== 'POST'){
+            throw new Exception('Méthode non autorisée');
+        }
+        //Vérifiaction que l'utilisateur est bien un administrateur
+        if(!isset($_SESSION['id_compte'])
+            ||(int) ($_SESSION['est_admin']??0) !==1){
+         throw new Exception("Accès non autorisé : cette action est réservé aux adminsitrateurs"); 
+         }
+        //Récuparation de l'ID de l'utilisateur
+        $id=filter_input(
+            INPUT_POST,
+            'id',
+            FILTER_VALIDATE_INT,
+            array('options' => array('min_range'=> 1))
+        );
+        if($id==null|| $id == false){
+            throw new Exception("Identifiant de compte invalide."); 
+        }
+        try{
+        $managerCompte =new CompteDAO($this->getPdo());
+        $managerCompte->avertir($id);  
+        // Redirige vers la liste des signalements après le signalement
+         header('Location: index.php?controleur=signalement&methode=lister');
             exit();
         }catch(Exception $e){
             echo $e->getMessage();

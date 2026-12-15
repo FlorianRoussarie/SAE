@@ -303,7 +303,7 @@ class ControllerVideo extends Controller
 
         if ($video === null) {
             http_response_code(404);
-            throw new Exception("Video introuvable.");
+            throw new Exception("Vidéo introuvable.");
         }
 
         $estAdmin = (int) ($_SESSION['est_admin'] ?? 0) === 1;
