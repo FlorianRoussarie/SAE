@@ -197,6 +197,7 @@ class VideoDAO
 
         }
         return $videos;
+    }
     public function supprimer(int $id): bool
     {
         $sql = "DELETE FROM " . PREFIXE_TABLE . "Video

@@ -540,7 +540,7 @@ class ControllerCompte extends Controller
         header('Location: index.php?controleur=compte&methode=profil&id=' .$idCompte .'&erreur=upload');
                    exit(); 
     }
-    }
+    
     }
 
 }
