@@ -12,7 +12,6 @@
                     <h3>Vidéo: {% if signalement.id_video != null %} {{signalement.titre_video}} {% else %} Aucune vidéo liée {% endif %}</h3><br><br>
                     <h3>raison du signalement: {{ signalement.raison }}</h3><br><br>
 
-                    {{signalement.id_cible}}
 
                     <form action="index.php?controleur=signalement&methode=traiterSignalement&id={{signalement.id}}&id_cible={{signalement.id_cible}}&action=avertir" method="POST" onsubmit="return confirm('Voulez-vous vraiment avertir {{ signalement.pseudo_cible }} ?');">
                         <button type="submit">Avertir</button>

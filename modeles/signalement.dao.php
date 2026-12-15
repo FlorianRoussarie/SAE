@@ -72,9 +72,14 @@ class SignalementDao {
     }
 
     //traitement des signalements
-    public function traiterSignalement($action, $id, $id_cible) {
+    public function traiterSignalement(string $action, int $id, int $id_cible, ?int $id_video = null) {
         
     $managerCompte =new CompteDAO($this->getPdo());
+
+    if ($id_video != null) {
+        $managerVideo =new VideoDAO($this->getPdo());
+    }
+    
 
 
     if ($action == "bannir") {
@@ -97,6 +102,10 @@ class SignalementDao {
         $pdoStatement = $this->pdo->prepare($sql);
         $pdoStatement->execute(array("id" => $id));
         }
+    else if ($id_video != null && $action = "supprimer") {
+        //$managerVideo->suppr
+    }
+
     else {
         echo "erreur: cette action n'existe pas";
         }
