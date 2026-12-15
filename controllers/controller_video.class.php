@@ -258,4 +258,84 @@ class ControllerVideo extends Controller
 
         return null;
     }
+
+    public function supprimer(): void
+    {
+        $this->verifierConnexion();
+
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+            http_response_code(405);
+            throw new Exception("Méthode non autorisée.");
+        }
+
+        $post = $this->getPost() ?? array();
+
+        $idVideo = filter_var(
+            $post["id_video"] ?? null, 
+            FILTER_VALIDATE_INT,
+            array('options' => array('min_range' => 1))
+        );
+
+        if ($idVideo === false) {
+            http_response_code(400);
+            throw new Exception("Identifiant de vidéo invalide.");
+        }
+
+        $jetonRecu = $post['csrf_suppression'] ?? null;
+        $jetonSession = $_SESSION['csrf_suppression'] ?? null;
+
+        if (!is_string($jetonSession)
+            || !is_string($jetonRecu)
+            || !hash_equals($jetonSession, $jetonRecu)) 
+        {
+            http_response_code(403);
+            throw new Exception("Jeton de sécurité invalide.");
+        }
+
+        $idSignalement = filter_var(
+            $post['id_signalement'] ?? null,
+            FILTER_VALIDATE_INT,
+            array('options' => array('min_range' => 1))
+        );
+
+        $managerVideo = new VideoDAO($this->getPdo());
+        $video = $managerVideo->find($idVideo);
+
+        if ($video === null) {
+            http_response_code(404);
+            throw new Exception("Video introuvable.");
+        }
+
+        $estAdmin = (int) ($_SESSION['est_admin'] ?? 0) === 1;
+        $estAuteur = $video->getIdAuteur() === (int) $_SESSION['id_compte'];
+
+        if (!$estAdmin && !$estAuteur) {
+            http_response_code(403);
+            throw new Exception("Vous ne pouvez pas supprimer cette vidéo.");
+        }
+
+        $supprimee = $managerVideo->supprimer($idVideo);
+
+        if (!$supprimee) {
+            throw new Exception("Video introuvable.");
+        }
+
+        $dossierVideos = realpath(dirname(__DIR__) . '/videos');
+        $fichier = realpath(dirname(__DIR__) . '/' . $video->getCheminVideo());
+
+        if ($dossierVideos != false && $fichier !== false && strpos($fichier, $dossierVideos . DIRECTORY_SEPARATOR) === 0 && !@unlink($fichier)) {
+            error_log('Impossible de supprimer le fichier de la vidéo' . $idVideo);
+        }        
+
+        unset($_SESSION['csrf_suppression']);
+
+        if ($estAdmin && $idSignalement !== false) {
+            $destination = 'index.php?controleur=signalement&methode=afficher&id=' . $idSignalement;
+        } else {
+            $destination = 'index.php?controleur=video&methode=afficher';
+        }
+
+        header('Location: ' . $destination, true, 303);
+        exit;
+    }
 }
