@@ -335,7 +335,7 @@ class ControllerCompte extends Controller
             echo"<br> <a href='index.php?controleur=compte&methode=lister'> Retour à la gestion des comptes</a>";
         }
     }
-    //Permet de bannir un utilisateur ciblé "
+    //Permet de debannir un utilisateur ciblé "
     public function debannir() {
         if(($_SERVER['REQUEST_METHOD']??'')!== 'POST'){
             throw new Exception('Méthode non autorisé');
@@ -370,7 +370,7 @@ class ControllerCompte extends Controller
     * Affiche  un formulaire qui permet de bannir un utilisateur *
     */
     public function lister(){
-         //Vérifiaction que l'utilisateur est bien un administrateur
+         //Vérification que l'utilisateur est bien un administrateur
         if(!isset($_SESSION['id_compte'])
             ||(int) ($_SESSION['est_admin']??0) !==1){
          throw new Exception("Accès non autorisé : cett action est réservé aux adminsitrateurs"); 
@@ -378,4 +378,136 @@ class ControllerCompte extends Controller
          $template=$this->getTwig()->load('comptes_tableau.html.twig');
          echo $template->render(array());
     }
+    public function rechercheUtilisateur(){
+        if(!isset($_SESSION['id_compte'])){
+            throw new Exception("Vous devez être connecté pour rechercher un utilisateur");
+            
+        }
+        //Récupération du pseudo choisis
+        $terme=trim($_GET['recherche']?? '');
+
+        try{
+            $managerCompte= new CompteDAO($this->getPdo());
+            $utilisateurs=$managerCompte->rechercheUtilisateur($terme);
+            $template= $this->getTwig()->load('recherche_utilisateur.html.twig');
+            echo $template->render([
+            'utilisateurs'=>$utilisateurs,
+            'terme'=>$terme,
+            'session'=>$_SESSION,
+            'menu'=>'recherche'
+            ]);
+        } catch (Exception $e){
+            echo'<p>'. $e->getMessage() .'</p>';
+            echo "<br> <a href='index.php?controleur=accueil&methode=index'> Retour à la page d'accueil</a>";
+        }
     }
+    public function profil(){
+      if(!isset($_SESSION['id_compte'])){
+            throw new Exception("Vous devez être connecté pour rechercher un utilisateur");
+        }
+        //Récupération de l'ID de façon sécurisé 
+        $idUtilisateur= isset($_GET['id']) ? intval($_GET['id']) : 0;
+        if ($idUtilisateur<=0) {
+            throw new Exception("Profil utilisateur invalide");
+        }   
+        try {
+            $managerCompte= new CompteDAO($this->getPdo());
+            $utilisateur=$managerCompte->getUtilisateurParId($idUtilisateur);
+            $videos= $managerCompte->getVideosParUtilisateur($idUtilisateur);
+            $annonces=$managerCompte->getAnnoncesParUtilisateur($idUtilisateur);
+            $template= $this->getTwig()->load('profil.html.twig');
+            echo $template->render([
+            'utilisateur'=>$utilisateur,
+            'videos'=> $videos,
+            'annonces'=>$annonces,
+            'session'=>$_SESSION,
+            'menu'=>'profil'
+            ]);
+        } catch (Exception $e) {
+            echo '<p> ' . $e->getMessage() . '</p>';
+            echo "<br> <a href='index.php?controleur=compte&methode=rechercheUtilisateur'> Retour à la page de recherche</a>";
+        }
+    }
+
+    public function traiterModificationPhoto(){
+        if(!isset($_SESSION['id_compte'])){
+
+            throw new Exception("Vous devez être connecté pour rechercher un utilisateur");
+        }
+        $idCompte=$_SESSION['id_compte'];
+        if (($_SERVER['REQUEST_METHOD']?? '')!=='POST') {
+            header('Location: index.php?controleur=compte&methode=profil&id=' . $idCompte);
+            exit(); 
+        }
+        if (isset($_FILES['photo'])&&$_FILES['photo']['error']==UPLOAD_ERR_OK){
+            $filTmpPath=$_FILES['photo']['tmp_name'];
+            $filName=$_FILES['photo']['name'];
+
+            //Sécurisation de l'extension
+            $fileExtension= strtolower(pathinfo($filName,PATHINFO_EXTENSION));
+            $exetensionsAutorisees=['jpg','png','jpeg'];
+
+            if(in_array($fileExtension,$exetensionsAutorisees)){
+                $nouveauNomFichier = md5(uniqid() . time()) . '.' .$fileExtension;
+                $dossierDestination='photos/';
+                $cheminfinal= $dossierDestination . $nouveauNomFichier;
+                if(!is_dir($dossierDestination)){
+                    mkdir($dossierDestination, 0755,true);
+                }
+                $srcImage=null;
+                if ($fileExtension=='jpg'||$fileExtension=='jpeg') {
+                    $srcImage=imagecreatefromjpeg($filTmpPath);
+                }elseif ($fileExtension=='png') {
+                    $srcImage=imagecreatefrompng($filTmpPath);
+                }
+                if ($srcImage!==false && $srcImage!== null) {
+                    $width=imagesx($srcImage);
+                    $height=imagesy($srcImage);
+                $size=150;
+                $dstImage=imagecreatetruecolor($size,$size);
+                imagealphablending($dstImage,false);
+                imagesavealpha($dstImage,true);
+                $transparant =imagecolorallocatealpha($dstImage,0,0,0,127);
+                imagefilledrectangle($dstImage,0,0,$size,$size,$transparant);
+                if ($width> $height) {
+                    $srcX=($width-$height)/2;
+                    $srcY=0;
+                    $srcW=$height;
+                    $srcH=$height;
+
+                }
+                else {
+                    $srcX=0;
+                    $srcY=($height-$width)/2;
+                    $srcW=$width;
+                    $srcH=$width;
+                }
+                //Redimensionne la photo en format carré
+                imagecopyresampled($dstImage,$srcImage,0,0,$srcX,$srcY,$size,$size,$srcW,$srcH);
+                // Application du masque circulaire
+                $center= $size/2;
+                for ($x=0; $x <$size ; $x++) { 
+                    for ($y=0; $y < $size; $y++) { 
+                        $distance= sqrt(pow($x-$center,2)+pow($y-$center,2));
+                        if ($distance>$center) {
+                            imagesetpixel($dstImage,$x,$y,$transparant);
+                        }
+                    }
+                }
+                imagepng($dstImage,$cheminfinal);
+
+                   $managerCompte =new CompteDAO($this->getPdo());
+                   $managerCompte->sauvegarderPhoto($idCompte,$cheminfinal); 
+                  // Redirige vers la liste des compte après le signalement
+                   header('Location: index.php?controleur=compte&methode=profil&id=' .$idCompte );
+
+                   exit();  
+                
+            }
+        }
+        header('Location: index.php?controleur=compte&methode=profil&id=' .$idCompte .'&erreur=upload');
+                   exit(); 
+    }
+    }
+    }
+

@@ -1,0 +1,41 @@
+{% extends "base_template.html.twig" %}
+
+{% block content %}
+<div class="container">
+    <h2>Rechercher un membre</h2>
+
+<!--Formulaire de recherche--!>
+<form method="GET" action= "index.php">
+    <input type="hidden" name="controleur" value="compte">
+    <input type="hidden" name="methode" value="rechercheUtilisateur">
+
+    <label for='recherche'>Entrez un pseudo ou un mot clé: </label>
+    <input type="text" id="recherche" name="recherche" value="{{terme}}" required>
+
+    <button type="submit">Rechercher</button>
+</form>
+
+<!--Affiche les utilisateurs correspondants-->
+{% if utilisateurs is defined%}
+    <h3> Résultats pour "{{terme}}" :</h3>
+    {% if utilisateurs is empty%}
+        <p> Aucun utilisateur ne correspond à votre recherche</p>
+    {% else%}
+        <ul class="liste-utilisateurs">
+            {% for user in utilisateurs%}
+                <li>
+                    <div>
+                        <img src="{{user.photo ? user.photo: 'images/default_avatar.png'}}"
+                        alt=" Avatar de {{user.pseudo}}">
+                        <strong>{{user.pseudo}}</strong>
+                    </div>
+                    <a href="index.php?controleur=compte&amp;methode=profil&amp;id={{user.id}}" class="button">
+                        voir le profil
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

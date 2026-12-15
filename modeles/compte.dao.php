@@ -150,4 +150,55 @@ class CompteDao
         $stmt->execute([$id]);
         return true;
     }
+    public function rechercheUtilisateur($terme){
+        $sql="SELECT c.id,c.pseudo,c.statut,p.chemin AS photo
+        FROM " . PREFIXE_TABLE . " Compte c
+        LEFT JOIN " . PREFIXE_TABLE . " Photos p ON c.id= p.id_compte 
+        WHERE c.pseudo LIKE ? AND c.statut='actif'";
+        $stmt= $this->pdo->prepare($sql);
+        $searchItem='%' .$terme . '%';
+        $stmt->execute([$searchItem]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+     public function getUtilisateurParID($id){
+        $sql="SELECT c.id,c.pseudo,c.statut,p.chemin AS photo
+        FROM " . PREFIXE_TABLE . " Compte c
+        LEFT JOIN " . PREFIXE_TABLE . " Photos p ON c.id= p.id_compte 
+        WHERE c.id = ? AND c.statut='actif'";
+        $stmt= $this->pdo->prepare($sql);
+        $stmt->execute([$id]);
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+    public function getVideosParUtilisateur($id){
+        $sql="SELECT * FROM " . PREFIXE_TABLE . " Video
+        WHERE id_auteur = ? ";
+        $stmt= $this->pdo->prepare($sql);
+        $stmt->execute([$id]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+    public function getAnnoncesParUtilisateur($id){
+        $sql="SELECT * FROM " . PREFIXE_TABLE . " Annonce
+        WHERE id_vendeur = ? ";
+        $stmt= $this->pdo->prepare($sql);
+        $stmt->execute([$id]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+    public function sauvegarderPhoto($idCompte, $cheminPhoto){
+      $sqlVerif="SELECT id_compte FROM " . PREFIXE_TABLE ." Photos WHERE id_compte=? ";
+      $stmtVerif= $this->pdo->prepare($sqlVerif);
+      $stmtVerif->execute([$idCompte]);
+      $existe= $stmtVerif->fetch(PDO::FETCH_ASSOC);
+      if ($existe){
+        //si la photo existe, on met a jour le chemin
+        $sql="UPDATE ". PREFIXE_TABLE ." Photos SET chemin= ? WHERE id_compte =?";
+        $stmt =$this->pdo->prepare($sql);
+        $stmt->execute([$cheminPhoto, $idCompte]);
+      }
+      else {
+       //si la photo n'existe pas , on l'insert
+        $sql="INSERT INTO ". PREFIXE_TABLE ." Photos (id_compte, chemin) VALUES(?,?)";
+        $stmt =$this->pdo->prepare($sql);
+        $stmt->execute([$idCompte, $cheminPhoto]);
+      }
+    }
 }

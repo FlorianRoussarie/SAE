@@ -114,6 +114,89 @@ class VideoDAO
             ':id_auteur' => $video->getIdAuteur()
         ));
     }
+
+    /**
+     * @brief Récupère une vidéo via son id .
+     * @param int|null $idExclu Identifiant d'une vidéo à ne pas renvoyer
+     * (la vidéo affichée, pour le défilement de l'US06), ou null.
+     * @return Video|null Vidéo choisis, ou null s'il n'en existe aucune.
+     */
+    public function getVideo(?int $idExclu = null): ?Video
+    {
+    
+        // $idExclu : identifiant de vidéo recherché (null par défaut pour récupérer la première vidéo)
+        if ($idExclu === null) {
+            // $sql : requête SQL renvoyant la première vidéo triée par id croissant
+           $sql = "SELECT * FROM " . PREFIXE_TABLE . "Video  ORDER BY id ASC LIMIT 1";
+           // $parametres : tableau des paramètres liés à la requête 
+            $parametres = array();
+        } else {
+            // $sql : requête SQL filtrant la vidéo correspondant exactement à l'id passé
+            $sql = "SELECT * FROM " . PREFIXE_TABLE . "Video
+                    WHERE id > :id ORDER BY id ASC LIMIT 1";
+            // $parametres : tableau associatif reliant le marqueur :id à $idExclu
+            $parametres = array(':id' => $idExclu);
+        }
+        // $pdoStatement : requête préparée PDO prête à être exécutée
+        $pdoStatement = $this->pdo->prepare($sql);
+        // Exécution de la requête avec les paramètres liés
+        $pdoStatement->execute($parametres);
+        // $donnees : ligne récupérée sous forme de tableau associatif, ou false si aucun résultat
+        $donnees = $pdoStatement->fetch(PDO::FETCH_ASSOC);
+
+        // Si on était sur la dernière vidéo (aucun id > $idExclu), on boucle sur la première vidéo
+        if ($donnees === false && $idExclu !== null) {
+            return $this->getVideo(null);
+        }
+
+        if ($donnees === false) {
+            return null;
+        }
+        // Instanciation de l'objet Video à partir des colonnes de $donnees
+        return new Video(
+            (int) $donnees["id"],// $donnees["id"] : identifiant unique de la vidéo
+            $donnees["titre"],// $donnees["titre"] : titre de la vidéo
+            $donnees["description"],// $donnees["description"] : description de la vidéo
+            $donnees["chemin_video"],// $donnees["chemin_video"] : chemin du fichier vidéo
+            (int) $donnees["taille_fichier"],// $donnees["taille_fichier"] : taille du fichier en octets
+            (int) $donnees["id_auteur"]// $donnees["id_auteur"] : identifiant de l'auteur
+        );
+    }
+
+    /**
+     * @brief Récupère toutes les vidéos d'un auteur donné, triées par id croissant.
+     * @param int $idAuteur Identifiant de l'auteur (id_auteur).
+     * @return Video[] Tableau d'objets Video appartenant à cet auteur.
+     */
+     public function getVideoParAuteur(?int $idAuteur = null): array
+    {
+     // Requête SQL simple filtrant uniquement sur id_auteur
+        $sql = "SELECT * FROM " . PREFIXE_TABLE . "Video WHERE id_auteur = :id_auteur ORDER BY id ASC";
+        
+        // $pdoStatement : requête préparée PDO prête à être exécutée
+        $pdoStatement = $this->pdo->prepare($sql);
+
+        // Exécution de la requête avec les paramètres liés
+        $pdoStatement->execute(array(':id_auteur'=>$idAuteur));
+        // Récupère toutes les lignes correspondantes
+        $lignes=$pdoStatement->fetchAll(PDO::FETCH_ASSOC);
+        // Tableau qui contiendra les objets Video de cet auteur
+        $videos=array();
+
+        // Transforme chaque ligne SQL en objet Video
+        foreach ($lignes as $donnees) {
+        $videos[]=new Video(
+            (int) $donnees["id"],// $donnees["id"] : identifiant unique de la vidéo
+            $donnees["titre"],// $donnees["titre"] : titre de la vidéo
+            $donnees["description"],// $donnees["description"] : description de la vidéo
+            $donnees["chemin_video"],// $donnees["chemin_video"] : chemin du fichier vidéo
+            (int) $donnees["taille_fichier"],// $donnees["taille_fichier"] : taille du fichier en octets
+            (int) $donnees["id_auteur"]// $donnees["id_auteur"] : identifiant de l'auteur
+            );
+
+        }
+        return $videos;
+    }
 }
 
 ?>

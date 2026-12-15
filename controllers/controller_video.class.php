@@ -18,13 +18,13 @@ class ControllerVideo extends Controller
     }
 
     /**
-     * @brief Affiche la page d'une vidéo, avec la vidéo suivante pour le défilement.
+     * @brief Affiche la page d'une vidéo, avec la vidéo suivante pour le défilement aléatoire.
      * @details Paramètre GET facultatif id_video : la vidéo à afficher.
      * S'il est absent ou invalide, une vidéo est tirée au hasard.
      * Page réservée aux comptes connectés.
      * @return void
      */
-    public function afficher(): void
+    public function afficherAleatoirement(): void
     {
         $this->verifierConnexion();
 
@@ -50,7 +50,7 @@ class ControllerVideo extends Controller
         }
 
         // Affichage de la vue
-        $template = $this->getTwig()->load('video.html.twig');
+        $template = $this->getTwig()->load('videoAleatoire.html.twig');
 
         echo $template->render(array(
             'video' => $video,
@@ -258,4 +258,88 @@ class ControllerVideo extends Controller
 
         return null;
     }
+    
+    /**
+     * @brief Affiche la page d'une vidéo, avec la vidéo suivante pour le défilement.
+     * @details Paramètre GET facultatif id_video : la vidéo à afficher.
+     * S'il est absent ou invalide, une vidéo est tirée au hasard.
+     * Page réservée aux comptes connectés.
+     * @return void
+     */
+    public function afficher(): void
+    {   
+        // Vérifie que l'utilisateur est connecté avant d'accéder à la page
+        $this->verifierConnexion();
+
+        // $idVideo : identifiant entier récupéré depuis $_GET['id'] (null si absent, false si invalide)
+        $idVideo = filter_input(INPUT_GET, 'id_video', FILTER_VALIDATE_INT);
+        // Si 'id_video' n'est pas présent ou invalide, on vérifie 'id' dans l'URL
+        if ($idVideo === null || $idVideo === false) {
+            $idVideo = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+}
+        // $managerVideo : instance du DAO gérant l'accès aux données vidéo en base
+        $managerVideo = new VideoDAO($this->getPdo());
+
+        // Récupération de la vidéo
+        // $video : objet Video principal à afficher dans la vue (ou null si introuvable)
+        $video = null;
+
+        if ($idVideo !== null && $idVideo !== false) {
+            // Recherche la vidéo demandée par son identifiant
+            $video = $managerVideo->find($idVideo);
+        }
+
+        if ($video === null) {
+           // $video : récupère la première vidéo par défaut via getVideo()
+            $video = $managerVideo->getVideo();
+        }
+
+       // $videoSuivante : objet Video utilisé pour le défilement, en excluant la vidéo affichée
+        $videoSuivante = null;
+
+        if ($video !== null) {
+            // Récupère l'id de l'auteur de la vidéo affichée
+            $idAuteur=$video->getIdAuteur();
+
+            // Récupère uniquement les vidéos publiées par cet auteur
+            $videosAuteur = $managerVideo->getVideoParAuteur($idAuteur);
+
+            // Indique si la vidéo courante a déjà été croisée dans la boucle
+            $prendreProchaine = false;
+
+            // Mémorise la première vidéo de l'auteur pour reboucler à la fin de la liste
+            $premiereVideo = null;
+
+            // Parcourt les vidéos de l'auteur une par une
+            foreach ($videosAuteur as $v) {
+                // Enregistre la première vidéo rencontrée si ce n'est pas encore fait
+                if ($premiereVideo === null) {
+                    $premiereVideo = $v;
+                }
+
+                // Si la vidéo précédente était la vidéo affichée, $v est la vidéo suivante
+                if ($prendreProchaine) {
+                    $videoSuivante = $v;
+                    break;
+                }
+
+                // Repère la vidéo actuellement affichée pour prendre la suivante au tour d'après
+                if ($v->getId() === $video->getId()) {
+                    $prendreProchaine = true;
+                }
+        }
+        if ($videoSuivante === null) { $videoSuivante = $premiereVideo; }
+        }
+        // Affichage de la vue
+        // $template : template Twig chargé pour le rendu HTML de la page vidéo
+        $template = $this->getTwig()->load('video.html.twig');
+
+        // Affiche le template en transmettant les variables $video et $videoSuivante à Twig
+        echo $template->render(array(
+            'video' => $video,
+            'videoSuivante' => $videoSuivante
+        ));
+    }
+    
+
 }

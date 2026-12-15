@@ -17,7 +17,7 @@
                         Vous êtes déjà connecté en tant que {{ pseudo }}.
                     </div>
                 {% endif %}
-                <a class="btn btn-primary" href="index.php">Voir les vidéos</a>
+                <a class="btn btn-primary" href="index.php?controleur=video&methode=afficherAleatoirement">Voir les vidéos</a>
                 <a class="btn btn-primary" href="index.php?controleur=compte&methode=lister">Gestion des comptes</a>
             {% else %}
                 {% if erreurs %}
