@@ -57,6 +57,7 @@ class VideoDAO
             (int) $donnees["id_auteur"]
         );
     }
+  
     public function obtenirTousLesComptes() {
         $sql = "SELECT * FROM " . PREFIXE_TABLE . "Compte";
         $stmt = $this->pdo->query($sql);
@@ -196,6 +197,16 @@ class VideoDAO
 
         }
         return $videos;
+    public function supprimer(int $id): bool
+    {
+        $sql = "DELETE FROM " . PREFIXE_TABLE . "Video
+                WHERE id = :id";
+        
+        $stmt = $this->pdo->prepare($sql);
+
+        $stmt->execute(array(":id"=> $id));
+
+        return $stmt->rowCount() > 0;
     }
 }
 
