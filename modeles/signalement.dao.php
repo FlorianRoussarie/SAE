@@ -71,6 +71,30 @@ class SignalementDao {
         return $signalements;
     }
 
+    /**
+     * @brief Enregistre un nouveau signalement de vidéo (US09).
+     * @details Le statut n'est pas inséré : la base lui donne sa valeur par défaut 'a traiter'.
+     * @param Signalement $signalement Signalement à enregistrer (raison, date, auteur, cible et vidéo renseignés).
+     * @return void
+     * @throws PDOException Si l'insertion échoue.
+     */
+    public function enregistrerSignalement(Signalement $signalement): void
+    {
+        $sql = 'INSERT INTO ' . PREFIXE_TABLE . 'Signalement
+                (raison, date, id_auteur, id_cible, id_video)
+                VALUES (:raison, :date, :id_auteur, :id_cible, :id_video)';
+
+        $pdoStatement = $this->pdo->prepare($sql);
+
+        $pdoStatement->execute(array(
+            ':raison' => $signalement->getRaison(),
+            ':date' => $signalement->getDate(),
+            ':id_auteur' => $signalement->getIdAuteur(),
+            ':id_cible' => $signalement->getIdCible(),
+            ':id_video' => $signalement->getIdVideo()
+        ));
+    }
+
     /*public function traiterSignalement($action, $id_cible) {
         if ($action = "bannir") {
             
