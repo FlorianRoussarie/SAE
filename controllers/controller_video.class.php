@@ -49,12 +49,21 @@ class ControllerVideo extends Controller
             $videoSuivante = $managerVideo->getVideoAleatoire($video->getId());
         }
 
+        // Message affiché une seule fois après un signalement (US09)
+        $message = null;
+
+        if (!empty($_SESSION['signalement_reussi'])) {
+            unset($_SESSION['signalement_reussi']);
+            $message = 'Votre signalement a été enregistré. Merci.';
+        }
+
         // Affichage de la vue
         $template = $this->getTwig()->load('video.html.twig');
 
         echo $template->render(array(
             'video' => $video,
-            'videoSuivante' => $videoSuivante
+            'videoSuivante' => $videoSuivante,
+            'message' => $message
         ));
     }
 
