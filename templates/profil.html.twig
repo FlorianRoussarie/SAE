@@ -40,6 +40,13 @@
                     </div>
                         <h3>{{video.titre}}</h3>
                     </a> 
+                    {% if session.id_compte is defined and session.id_compte == video.id_auteur %}
+                        <form method="post" action="index.php?controleur=video&methode=supprimer" onsubmit="return confirm('Supprimer cette vidéo ?');">
+                            <input type="hidden" name="id_video" value="{{ video.id }}">
+                            <input type="hidden" name="csrf_suppression" value="{{ jetonSuppression }}">
+                            <button type="submit">Supprimer la vidéo</button>
+                        </form>
+                    {% endif %}
                     </div>
             {% endfor %}
         </div>
