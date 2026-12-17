@@ -1,0 +1,43 @@
+{% extends 'base_template.html.twig' %}
+
+{% block title %}Signaler une vidéo - SHARE{% endblock %}
+
+{% block content %}
+    <main class="row justify-content-center py-4">
+        <div class="col-md-8 col-lg-6">
+            <h1 class="mb-4">Signaler une vidéo</h1>
+            <p>Vidéo : <strong>{{ video.titre }}</strong></p>
+
+            {% if erreur %}
+                <div class="alert alert-danger" role="alert">{{ erreur }}</div>
+            {% endif %}
+
+            <form action="index.php?controleur=signalement&amp;methode=traiterFormulaireSignalement" method="post">
+                <input type="hidden" name="csrf_signalement" value="{{ jetonSignalement }}">
+                <input type="hidden" name="id_video" value="{{ video.id }}">
+
+                <div class="mb-3">
+                    <label class="form-label" for="motif">Motif</label>
+                    <select class="form-select" id="motif" name="motif" required>
+                        <option value="">Choisissez un motif</option>
+                        {% for valeur, libelle in motifs %}
+                            <option value="{{ valeur }}"{% if valeur == motif %} selected{% endif %}>{{ libelle }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="precision">Précision</label>
+                    <textarea class="form-control" id="precision" name="precision" rows="4"
+                              maxlength="{{ longueurMaxPrecision }}" aria-describedby="aide_precision">{{ precision }}</textarea>
+                    <div class="form-text" id="aide_precision">
+                        Obligatoire pour le motif « Autre », {{ longueurMaxPrecision }} caractères maximum.
+                    </div>
+                </div>
+
+                <button class="btn btn-danger" type="submit">Envoyer le signalement</button>
+                <a class="btn btn-link" href="index.php?controleur=video&amp;methode=afficher&amp;id_video={{ video.id }}">Annuler</a>
+            </form>
+        </div>
+    </main>
+{% endblock %}
