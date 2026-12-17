@@ -15,6 +15,9 @@
                 <div class="navbar-nav flex-row gap-3">
                     {% if session.id_compte is defined %}
                         <span class="navbar-text">Connecté : {{ session.pseudo }}</span>
+                        <a class="nav-link{% if menu == 'messagerie' %} active{% endif %}"
+                           {% if menu == 'messagerie' %}aria-current="page"{% endif %}
+                           href="index.php?controleur=messagerie&amp;methode=afficher">Messagerie</a>
                         <form class="d-flex align-items-center" method="post"
                               action="index.php?controleur=compte&amp;methode=deconnecter">
                             <input type="hidden" name="csrf_deconnexion" value="{{ session.csrf_deconnexion }}">

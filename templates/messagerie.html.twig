@@ -1,0 +1,66 @@
+{% extends 'base_template.html.twig' %}
+
+{% block title %}Messagerie - SHARE{% endblock %}
+
+{% block content %}
+    <main class="row justify-content-center py-4">
+        <div class="col-lg-8">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                <h1 class="mb-0">Messagerie</h1>
+                <a class="btn btn-outline-secondary" href="index.php">Retour à l’accueil</a>
+            </div>
+
+            {% if erreur %}
+                <p class="alert alert-danger" role="alert">{{ erreur }}</p>
+            {% endif %}
+
+            {% if destinataires %}
+                <form action="index.php" method="get" class="mb-4">
+                    <input type="hidden" name="controleur" value="messagerie">
+                    <input type="hidden" name="methode" value="afficher">
+                    <label class="form-label" for="destinataire">Destinataire</label>
+                    <div class="input-group">
+                        <select class="form-select" id="destinataire" name="id_receveur" required>
+                            <option value="">Choisir un compte</option>
+                            {% for destinataire in destinataires %}
+                                <option value="{{ destinataire.id }}"{% if interlocuteur and interlocuteur.id == destinataire.id %} selected{% endif %}>
+                                    {{ destinataire.pseudo }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <button class="btn btn-outline-primary" type="submit">Ouvrir la conversation</button>
+                    </div>
+                </form>
+            {% elseif not erreur %}
+                <p>Aucun autre compte disponible.</p>
+            {% endif %}
+
+            {% if interlocuteur %}
+                <h2 class="h4">Conversation avec {{ interlocuteur.pseudo }}</h2>
+                {% if messages %}
+                    <ul class="list-group mb-4">
+                        {% for message in messages %}
+                            <li class="list-group-item">
+                                <div class="d-flex flex-wrap justify-content-between gap-2">
+                                    <strong>{{ message.idEnvoyeur == idCompte ? 'Vous' : interlocuteur.pseudo }}</strong>
+                                    <small class="text-body-secondary">{{ message.date|date('d/m/Y à H:i') }}</small>
+                                </div>
+                                <p class="mb-0 text-break">{{ message.message|e|nl2br }}</p>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>Aucun message dans cette conversation.</p>
+                {% endif %}
+
+                <form action="index.php?controleur=messagerie&amp;methode=envoyer" method="post">
+                    <input type="hidden" name="csrf_messagerie" value="{{ jetonMessagerie }}">
+                    <input type="hidden" name="id_receveur" value="{{ interlocuteur.id }}">
+                    <label class="form-label" for="message">Ton message</label>
+                    <textarea class="form-control mb-3" id="message" name="message" rows="4" maxlength="1000" required>{{ brouillon }}</textarea>
+                    <button class="btn btn-primary" type="submit">Envoyer</button>
+                </form>
+            {% endif %}
+        </div>
+    </main>
+{% endblock %}
