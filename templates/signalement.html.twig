@@ -11,10 +11,27 @@
                     <h2>Utilisateur signalé: {{ signalement.pseudo_cible }}</h2><br><br>
                     <h3>Vidéo: {% if signalement.id_video != null %} {{signalement.titre_video}} {% else %} Aucune vidéo liée {% endif %}</h3><br><br>
                     <h3>raison du signalement: {{ signalement.raison }}</h3><br><br>
-                    <button>Signaler</button>
-                    <button>Bannir</button>
-                    <button>Ignorer</button>
-                    <button>Supprimer la vidéo</button>
+
+
+                    <form action="index.php?controleur=signalement&methode=traiterSignalement&id={{signalement.id}}&id_cible={{signalement.id_cible}}&action=avertir" method="POST" onsubmit="return confirm('Voulez-vous vraiment avertir {{ signalement.pseudo_cible }} ?');">
+                        <button type="submit">Avertir</button>
+                    </form>
+                    <form action="index.php?controleur=signalement&methode=traiterSignalement&id={{signalement.id}}&id_cible={{signalement.id_cible}}&action=bannir" method="POST" onsubmit="return confirm('Voulez-vous vraiment bannir {{ signalement.pseudo_cible }} ?');">
+                        <button type="submit">Bannir</button>
+                    </form>
+                    <form action="index.php?controleur=signalement&methode=traiterSignalement&id={{signalement.id}}&id_cible={{signalement.id_cible}}&action=ignorer" method="POST" onsubmit="return confirm('Voulez-vous vraiment ignorer ce signalement ?');">
+                        <button type="submit">Ignorer</button>
+                    </form>
+                    <!-- bouton vide, fonction à ajouter -->
+                    {% if signalement.id_video != null %}
+                        <form method="post" action="index.php?controleur=video&methode=supprimer" onsubmit="return confirm('Supprimer cette vidéo ?');">
+                            <input type="hidden" name="id_video" value="{{ signalement.id_video }}">
+                            <input type="hidden" name="id_signalement" value="{{ signalement.id }}">
+                            <input type="hidden" name="csrf_suppression" value="{{ jetonSuppression }}">
+                            <button type="submit">Supprimer la vidéo</button>
+                        </form>
+                    {% endif %}
+
                 </div>            
             </div>            
         </main>

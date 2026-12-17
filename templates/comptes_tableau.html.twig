@@ -10,6 +10,12 @@
             </form>
         </div>
         <div>
+            <form action="index.php?controleur=compte&methode=avertir" method="POST" onsubmit="return confirm('Voulez-vous vraiment avertir cet utilisateur ?');">
+                <input type="number" id="id" name="id" min="1" placeholder="Exemple: 2">
+                <button type="submit">Avertir</button>
+            </form>
+        </div>
+        <div>
             <form action="index.php?controleur=compte&methode=debannir" method="POST" onsubmit="return confirm('Voulez-vous vraiment debannir cet utilisateur ?');">
                 <input type="number" id="id" name="id" min="1" placeholder="Exemple: 2">
                 <button type="submit">Debannir</button>

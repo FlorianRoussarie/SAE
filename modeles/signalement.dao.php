@@ -95,15 +95,43 @@ class SignalementDao {
         ));
     }
 
-    /*public function traiterSignalement($action, $id_cible) {
-        if ($action = "bannir") {
-            
-        }
-        if ($action = "signaler") {
+    //traitement des signalements
+    public function traiterSignalement(string $action, int $id, int $id_cible, ?int $id_video = null) {
 
-        }
-        if ($action = "ignorer") {
+    $managerCompte =new CompteDAO($this->getPdo());
 
+    if ($id_video != null) {
+        $managerVideo =new VideoDAO($this->getPdo());
+    }
+    
+
+
+    if ($action == "bannir") {
+        $managerCompte->bannir($id_cible);
+
+        $sql = "UPDATE Signalement SET statut = \"traite\" WHERE id = :id";
+        $pdoStatement = $this->pdo->prepare($sql);
+        $pdoStatement->execute(array("id" => $id));
+        echo "Bannissement effectué. <br> <a class=\"btn btn-primary\" href=\"index.php?controleur=signalement&methode=lister\">Liste des signalements</a>";
         }
-    }*/
+    else if ($action == "avertir") {
+        $managerCompte->avertir($id_cible);
+
+        $sql = "UPDATE Signalement SET statut = \"traite\" WHERE id = :id";
+        $pdoStatement = $this->pdo->prepare($sql);
+        $pdoStatement->execute(array("id" => $id));
+        }
+    else if ($action == "ignorer") {
+        $sql = "UPDATE Signalement SET statut = \"ignore\" WHERE id = :id";
+        $pdoStatement = $this->pdo->prepare($sql);
+        $pdoStatement->execute(array("id" => $id));
+        }
+    else if ($id_video != null && $action = "supprimer") {
+        //$managerVideo->suppr
+    }
+
+    else {
+        echo "erreur: cette action n'existe pas";
+        }
+    }
 }

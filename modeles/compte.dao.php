@@ -117,7 +117,7 @@ class CompteDao
         $stmtcheck->execute([$id]);
         $compte=$stmtcheck->fetch(PDO::FETCH_ASSOC);
         if($compte===false){
-            throw new Exception("aucun utilisateur ne possede cet id");
+            throw new Exception("aucun utilisateur ne possede l'id $id");
         }
         if((int)$compte['est_admin']===1)
             {throw new Exception("Impossible de bannir un autre administrateur");}
@@ -131,6 +131,32 @@ class CompteDao
         $stmt->execute([$id]);
         return true;
     }
+
+    public function avertir($id){
+        $sqlcheck="SELECT est_admin,statut FROM". PREFIXE_TABLE . " Compte 
+        WHERE id= ?";
+        $stmtcheck =$this->pdo->prepare($sqlcheck);
+        $stmtcheck->execute([$id]);
+        $compte=$stmtcheck->fetch(PDO::FETCH_ASSOC);
+        if($compte===false){
+            throw new Exception("aucun utilisateur ne possede l'id $id");
+        }
+        if((int)$compte['est_admin']===1)
+            {throw new Exception("Impossible d'avertir un autre administrateur");}
+        if($compte['statut']==='banni')
+            {throw new Exception("Ce compte est déja banni");}
+        $sql = "";
+        if($compte['statut']==='actif')
+            $sql="UPDATE". PREFIXE_TABLE . " Compte SET statut ='avertissement 1' WHERE id= ?";
+        if($compte['statut']==='avertissement 1')
+            $sql="UPDATE". PREFIXE_TABLE . " Compte SET statut ='avertissement 2' WHERE id= ?";
+        if($compte['statut']==='avertissement 2')
+            $sql="UPDATE". PREFIXE_TABLE . " Compte SET statut ='banni' WHERE id= ?";
+
+        $stmt =$this->pdo->prepare($sql);
+        $stmt->execute([$id]);
+        return true;
+    }
   
     public function debannir($id){
         $sqlcheck="SELECT est_admin,statut FROM". PREFIXE_TABLE . " Compte 
@@ -139,7 +165,7 @@ class CompteDao
         $stmtcheck->execute([$id]);
          $compte=$stmtcheck->fetch(PDO::FETCH_ASSOC);
         if($compte===false){
-            throw new Exception("aucun utilisateur ne possede cet id");
+            throw new Exception("aucun utilisateur ne possede l'id $id");
         }
         if($compte['statut']==='actif')
             {throw new Exception("Ce compte est actif(déja débanni)");
