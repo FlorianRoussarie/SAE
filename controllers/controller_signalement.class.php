@@ -90,6 +90,9 @@ class ControllerSignalement extends Controller {
         $motif = is_string($post['motif'] ?? null) ? $post['motif'] : '';
         $precision = is_string($post['precision'] ?? null) ? trim($post['precision']) : '';
 
+        // Nombre de caractères de la précision ; false si le texte n'est pas en UTF-8 valide
+        $longueurPrecision = preg_match_all('/./us', $precision);
+
         $jetonRecu = $post['csrf_signalement'] ?? null;
         $jetonSession = $_SESSION['csrf_signalement'] ?? null;
 
@@ -106,9 +109,12 @@ class ControllerSignalement extends Controller {
             $erreur = 'Vous ne pouvez pas signaler votre propre vidéo.';
         } elseif (!array_key_exists($motif, self::MOTIFS)) {
             $erreur = 'Choisissez un motif de signalement.';
+        } elseif ($longueurPrecision === false) {
+            $erreur = 'La précision contient des caractères non valides.';
+            $precision = '';
         } elseif ($motif === 'autre' && $precision === '') {
             $erreur = 'Précisez le motif du signalement.';
-        } elseif (preg_match_all('/./us', $precision) > self::LONGUEUR_MAX_PRECISION) {
+        } elseif ($longueurPrecision > self::LONGUEUR_MAX_PRECISION) {
             $erreur = 'La précision ne doit pas dépasser ' . self::LONGUEUR_MAX_PRECISION . ' caractères.';
         }
 
@@ -124,10 +130,13 @@ class ControllerSignalement extends Controller {
             $raison .= ': ' . $precision;
         }
 
+        // Date du signalement à l'heure française (PHP est réglé sur UTC par défaut)
+        $date = new DateTime('now', new DateTimeZone('Europe/Paris'));
+
         $signalement = new Signalement(
             null,
             $raison,
-            date('Y-m-d H:i:s'),
+            $date->format('Y-m-d H:i:s'),
             null,
             $video->getId(),
             (int) $_SESSION['id_compte'],
