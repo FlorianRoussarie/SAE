@@ -221,7 +221,8 @@ class ControllerVideo extends Controller
             return 'Sélectionnez une vidéo non vide de 100 Mio maximum.';
         }
 
-        $dossier = dirname(__DIR__) . '/videos/';
+        //$dossier = dirname(__DIR__) . '/videos/';
+        $dossier = '/users/web/info/ggsalgueiro/WWW/videos/';
 
         if (!is_dir($dossier) || !is_writable($dossier)) {
             return 'Le stockage des vidéos est indisponible.';

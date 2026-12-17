@@ -12,4 +12,4 @@ config/.env
 !/videos/.gitkeep
 
 # Documentation Doxygen
-/docs
+/docs.env
