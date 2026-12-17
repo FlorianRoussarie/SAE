@@ -12,29 +12,38 @@
 
 /**
  * @brief Classe SignalementDao permettant d'accéder aux données des signalements de SHARE.
- *
+ * 
  * @details Cette classe assure les interactions entre l'application et la table
  * Signalement de la base de données.
- *
+ * 
  * Elle permet de rechercher un signalement à partir de son identifiant ou de
  * récupérer l'ensemble des signalements enregistrés. Les résultats des requêtes
  * peuvent ensuite être transformés en objets Signalement grâce aux méthodes
  * d'hydratation.
- *
+ * 
  * Les requêtes SQL utilisent également des jointures avec les tables Compte
  * et Video afin de récupérer les informations associées aux signalements,
  * notamment les pseudos des utilisateurs concernés et le titre de la vidéo.
- *
+ * 
  * Cette classe utilise PDO pour exécuter les requêtes SQL.
  */
 class SignalementDao {
-    private ?PDO $pdo;
+    private ?PDO $pdo;  ///< Connexion à la base de données.
 
+    /**
+     * @brief Construit le DAO du signalement.
+     * @param PDO|null $pdo Connexion à la base.
+     */
     public function __construct(?PDO $pdo)
     {
         $this->pdo = $pdo;
     }
 
+    /**
+     * @brief Retourne la connexion.
+     * @param PDO|null $pdo Connexion à la base.
+     * @return array Données du signalement.
+     */
     public function getPdo(): ?PDO {return $this->pdo;}
     public function setPdo(?PDO $pdo): void {$this->pdo = $pdo;}
 

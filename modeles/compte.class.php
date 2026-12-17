@@ -24,17 +24,17 @@
  */
 class Compte
 {
-    private ?int $id;
-    private ?string $pseudo;
-    private ?string $prenom;
-    private ?string $nom;
-    private ?string $adresse_mail;
-    private ?string $telephone;
-    private ?string $mdp;
-    private ?string $date_naissance;
-    private ?string $adresse;
-    private ?string $statut;
-    private ?bool $est_admin;
+    private ?int $id;                   ///< Identifiant unique du compte.
+    private ?string $pseudo;            ///< Pseudo unique de l'utilisateur.
+    private ?string $prenom;            ///< Prénom de l'utilisateur.
+    private ?string $nom;               ///< Nom de famille de l'utilisateur.
+    private ?string $adresse_mail;      ///< Adresse e-mail unique du compte.
+    private ?string $telephone;         ///< Numéro de téléphone (facultatif).
+    private ?string $mdp;               ///< Mot de passe du compte.
+    private ?string $date_naissance;    ///< Date de naissance (AAAA-MM-JJ).
+    private ?string $adresse;           ///< Adresse postale (facultative).
+    private ?string $statut;            ///< Statut : actif, avertissement 1, avertissement 2 ou banni.
+    private ?bool $est_admin;           ///< Vrai si le compte est administrateur.
 
     /**
      * @brief Initialise les attributs du compte ; l'identifiant est attribué par la base.
