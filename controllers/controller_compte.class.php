@@ -498,11 +498,19 @@ class ControllerCompte extends Controller
                     $width=imagesx($srcImage);
                     $height=imagesy($srcImage);
                 $size=150;
+
                 $dstImage=imagecreatetruecolor($size,$size);
                 imagealphablending($dstImage,false);
                 imagesavealpha($dstImage,true);
                 $transparant =imagecolorallocatealpha($dstImage,0,0,0,127);
                 imagefilledrectangle($dstImage,0,0,$size,$size,$transparant);
+
+                $dstImage_mini=imagecreatetruecolor($size,$size);
+                imagealphablending($dstImage_mini,false);
+                imagesavealpha($dstImage_mini,true);
+                $transparant =imagecolorallocatealpha($dstImage_mini,0,0,0,127);
+                imagefilledrectangle($dstImage_mini,0,0,$size,$size,$transparant);
+
                 if ($width> $height) {
                     $srcX=($width-$height)/2;
                     $srcY=0;
@@ -518,6 +526,7 @@ class ControllerCompte extends Controller
                 }
                 //Redimensionne la photo en format carré
                 imagecopyresampled($dstImage,$srcImage,0,0,$srcX,$srcY,$size,$size,$srcW,$srcH);
+                imagecopyresampled($dstImage_mini,$srcImage,0,0,$srcX,$srcY,100,100,$srcW,$srcH);
                 // Application du masque circulaire
                 $center= $size/2;
                 for ($x=0; $x <$size ; $x++) { 
@@ -529,6 +538,17 @@ class ControllerCompte extends Controller
                     }
                 }
                 imagepng($dstImage,$cheminfinal);
+
+                $center_mini= 100/2;
+                for ($x=0; $x <100 ; $x++) { 
+                    for ($y=0; $y < 100; $y++) { 
+                        $distance= sqrt(pow($x-$center_mini,2)+pow($y-$center_mini,2));
+                        if ($distance>$center) {
+                            imagesetpixel($dstImage_mini,$x,$y,$transparant);
+                        }
+                    }
+                }
+                imagepng($dstImage_mini, $cheminfinal."_mini");
 
                    $managerCompte =new CompteDAO($this->getPdo());
                    $managerCompte->sauvegarderPhoto($idCompte,$cheminfinal); 
