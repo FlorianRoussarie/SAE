@@ -447,13 +447,15 @@ class ControllerCompte extends Controller
             $utilisateur=$managerCompte->getUtilisateurParId($idUtilisateur);
             $videos= $managerCompte->getVideosParUtilisateur($idUtilisateur);
             $annonces=$managerCompte->getAnnoncesParUtilisateur($idUtilisateur);
+            $_SESSION['csrf_suppression'] ??= bin2hex(random_bytes(32));
             $template= $this->getTwig()->load('profil.html.twig');
             echo $template->render([
             'utilisateur'=>$utilisateur,
             'videos'=> $videos,
             'annonces'=>$annonces,
             'session'=>$_SESSION,
-            'menu'=>'profil'
+            'menu'=>'profil',
+            'jetonSuppression' =>$_SESSION['csrf_suppression']
             ]);
         } catch (Exception $e) {
             echo '<p> ' . $e->getMessage() . '</p>';

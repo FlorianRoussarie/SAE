@@ -29,14 +29,14 @@
     <div class="bloc-videos">
         <h3> Vidéos publiées</h3>
          {% if  videos is empty %}
-             <p> Cet utilisateur n'a pas publié aucune vidéo pour le moment.</p>
+             <p> Cet utilisateur n'a pas publié de vidéos pour le moment.</p>
         {% else%}
             <div class="grille-video">
             {% for video in videos %}
             <div class ="carte-video">
                     <a href="index.php?controleur=video&amp;methode=afficher&amp;id={{video.id}}">
                     <div class="miniature-lecteur">
-                    <video src="{{video.cheminVideo}} preload="metada"</video>
+                    <video src="{{video.cheminVideo}}" preload="metadata"></video>
                     </div>
                         <h3>{{video.titre}}</h3>
                     </a> 
@@ -55,7 +55,7 @@
     <div class="bloc-annonces">
         <h3> annonces publiées</h3>
          {% if  annonces is empty %}
-             <p> Cet utilisateur n'a pas publié aucune annonce pour le moment.</p>
+             <p> Cet utilisateur n'a pas publié d'annonce pour le moment.</p>
         {% else%}
             <ul class="liste-annonces">
             {% for annonce in annonces %}
