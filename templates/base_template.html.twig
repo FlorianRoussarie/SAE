@@ -14,7 +14,11 @@
                 <span class="navbar-brand"><img src="logo-share.png" alt="Logo SHARE" width=10%></span>
                 <div class="navbar-nav flex-row gap-3">
                     {% if session.id_compte is defined %}
-                        <span class="navbar-text">Connecté : {{ session.pseudo }}</span>
+                        <a href="index.php?controleur=compte&amp;methode=profil&amp;id={{session.id_compte}}">
+                            <img src="{{session.photo ? session.photo: 'images/default_avatar.png'}}"
+                            alt=" Avatar de {{session.pseudo}}" class="avatar-profil">
+                            <span class="navbar-text">Connecté : {{ session.pseudo }}</span>
+                        </a>
                         <a class="nav-link{% if menu == 'recherche' %} active{% endif %}"
                         href="index.php?controleur=compte&amp;methode=rechercheUtilisateur">Rechercher un utilisateur </a>
                         <form class="d-flex align-items-center" method="post"
