@@ -88,6 +88,12 @@ class ControllerVideo extends Controller
             $jetonRecu = $post['csrf_publication'] ?? null;
             $jetonSession = $_SESSION['csrf_publication'] ?? null;
 
+            // preg_match_all compte les caractères (un accent compte pour un)
+            // et renvoie false si le texte n'est pas en UTF-8
+            $longueurTitre = preg_match_all('/./us', $titre);
+            $longueurDescription = preg_match_all('/./us', $description);
+            $descriptionNonTexte = isset($post['description']) && !is_string($post['description']);
+
             if (empty($post) && empty($_FILES)) {
                 $erreur = 'Aucune vidéo reçue. Vérifiez la limite de taille d’envoi.';
             } elseif (
@@ -97,25 +103,12 @@ class ControllerVideo extends Controller
             ) {
                 http_response_code(403);
                 $erreur = 'Le formulaire a expiré. Réessayez.';
+            } elseif ($titre === '' || $longueurTitre === false || $longueurTitre > 100) {
+                $erreur = 'Saisissez un titre valide de 100 caractères maximum.';
+            } elseif ($descriptionNonTexte || $longueurDescription === false || $longueurDescription > 1000) {
+                $erreur = 'Saisissez une description valide de 1 000 caractères maximum.';
             } else {
-                $longueurTitre = preg_match_all('/./us', $titre);
-                $longueurDescription = preg_match_all('/./us', $description);
-
-                if (
-                    $titre === ''
-                    || $longueurTitre === false
-                    || $longueurTitre > 100
-                ) {
-                    $erreur = 'Saisissez un titre valide de 100 caractères maximum.';
-                } elseif (
-                    (isset($post['description']) && !is_string($post['description']))
-                    || $longueurDescription === false
-                    || $longueurDescription > 1000
-                ) {
-                    $erreur = 'Saisissez une description valide de 1 000 caractères maximum.';
-                } else {
-                    $erreur = $this->enregistrerPublication($titre, $description);
-                }
+                $erreur = $this->enregistrerPublication($titre, $description);
 
                 if ($erreur === null) {
                     unset($_SESSION['csrf_publication']);
