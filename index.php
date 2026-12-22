@@ -44,5 +44,5 @@ try {
 
     $controller->call($methode);
 } catch (Exception $e) {
-    die('Erreur : ' . $e->getMessage());
+    die('Erreur : ' . htmlspecialchars($e->getMessage(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
 }
