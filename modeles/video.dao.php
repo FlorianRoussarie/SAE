@@ -93,6 +93,26 @@ class VideoDAO
     }
 
     /**
+     * @brief Recherche les vidéos dont le titre ou la description contient un terme.
+     * @param string $terme Texte saisi par l'utilisateur.
+     * @return Video[] Vidéos trouvées, de la plus récente à la plus ancienne.
+     */
+    public function rechercheVideo(string $terme): array
+    {
+        $sql = "SELECT id, titre, description, chemin_video,
+                       taille_fichier, id_auteur
+                FROM " . PREFIXE_TABLE . "Video
+                WHERE titre LIKE ? OR description LIKE ?
+                ORDER BY id DESC";
+
+        $pdoStatement = $this->pdo->prepare($sql);
+        $motif = '%' . $terme . '%';
+        $pdoStatement->execute(array($motif, $motif));
+
+        return $pdoStatement->fetchAll(PDO::FETCH_CLASS | PDO::FETCH_PROPS_LATE, 'Video');
+    }
+
+    /**
      * @brief Enregistre les métadonnées d'une nouvelle vidéo.
      * @param Video $video Vidéo à publier, associée à l'auteur connecté.
      * @return void

@@ -1,0 +1,38 @@
+{% extends 'base_template.html.twig' %}
+
+{% block title %}Rechercher une vidéo - SHARE{% endblock %}
+
+{% block content %}
+    <div class="container py-4">
+        <h2>Rechercher une vidéo</h2>
+
+        <form method="get" action="index.php" class="mb-4">
+            <input type="hidden" name="controleur" value="video">
+            <input type="hidden" name="methode" value="rechercheVideo">
+
+            <label class="form-label" for="recherche">Entrez un titre ou un mot clé :</label>
+            <input class="form-control mb-2" type="text" id="recherche" name="recherche" value="{{ terme }}" required>
+
+            <button class="btn btn-primary" type="submit">Rechercher</button>
+        </form>
+
+        {% if terme != '' %}
+            <h3>Résultats pour "{{ terme }}" :</h3>
+
+            {% if videos is empty %}
+                <p>Aucun résultat trouvé.</p>
+            {% else %}
+                <ul class="liste-videos">
+                    {% for video in videos %}
+                        <li>
+                            <a href="index.php?controleur=video&amp;methode=afficher&amp;id_video={{ video.id }}">
+                                {{ video.titre }}
+                            </a>
+                            <p>{{ video.description }}</p>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endif %}
+    </div>
+{% endblock %}

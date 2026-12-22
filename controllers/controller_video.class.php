@@ -59,6 +59,40 @@ class ControllerVideo extends Controller
     }
 
     /**
+     * @brief Affiche le formulaire de recherche de vidéos et les résultats.
+     * @details Paramètre GET facultatif recherche : texte cherché dans le titre et la description.
+     * Page réservée aux comptes connectés.
+     * @return void
+     */
+    public function rechercheVideo(): void
+    {
+        $this->verifierConnexion();
+
+        $get = $this->getGet() ?? array();
+        $terme = '';
+
+        if (is_string($get['recherche'] ?? null)) {
+            $terme = trim($get['recherche']);
+        }
+
+        // Sans terme saisi, on affiche seulement le formulaire
+        $videos = array();
+
+        if ($terme !== '') {
+            $managerVideo = new VideoDAO($this->getPdo());
+            $videos = $managerVideo->rechercheVideo($terme);
+        }
+
+        $template = $this->getTwig()->load('recherche_video.html.twig');
+
+        echo $template->render(array(
+            'videos' => $videos,
+            'terme' => $terme,
+            'menu' => 'recherche'
+        ));
+    }
+
+    /**
      * @brief Affiche le formulaire ou enregistre une vidéo du compte connecté.
      * @return void
      * @throws \Twig\Error\Error Si le formulaire Twig ne peut pas être affiché.
