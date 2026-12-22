@@ -16,7 +16,9 @@
             <button class="btn btn-primary" type="submit">Rechercher</button>
         </form>
 
-        {% if terme != '' %}
+        {% if erreur %}
+            <div class="alert alert-danger" role="alert">{{ erreur }}</div>
+        {% elseif terme != '' %}
             <h3>Résultats pour "{{ terme }}" :</h3>
 
             {% if videos is empty %}

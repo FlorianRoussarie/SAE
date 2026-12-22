@@ -77,10 +77,17 @@ class ControllerVideo extends Controller
 
         // Sans terme saisi, on affiche seulement le formulaire
         $videos = array();
+        $erreur = null;
 
         if ($terme !== '') {
-            $managerVideo = new VideoDAO($this->getPdo());
-            $videos = $managerVideo->rechercheVideo($terme);
+            try {
+                $managerVideo = new VideoDAO($this->getPdo());
+                $videos = $managerVideo->rechercheVideo($terme);
+            } catch (PDOException $e) {
+                // Le détail reste dans le journal, il n'est pas montré à l'utilisateur
+                error_log('Échec de la recherche de vidéos : ' . $e->getMessage());
+                $erreur = 'La recherche est momentanément indisponible.';
+            }
         }
 
         $template = $this->getTwig()->load('recherche_video.html.twig');
@@ -88,6 +95,7 @@ class ControllerVideo extends Controller
         echo $template->render(array(
             'videos' => $videos,
             'terme' => $terme,
+            'erreur' => $erreur,
             'menu' => 'recherche'
         ));
     }
