@@ -76,16 +76,23 @@ class ControllerVideo extends Controller
         if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $post = $this->getPost() ?? array();
 
-            $titre = is_string($post['titre'] ?? null)
-                ? trim($post['titre'])
-                : '';
+            // Un champ absent ou qui n'est pas du texte reste vide
+            if (is_string($post['titre'] ?? null)) {
+                $titre = trim($post['titre']);
+            }
 
-            $description = is_string($post['description'] ?? null)
-                ? trim($post['description'])
-                : '';
+            if (is_string($post['description'] ?? null)) {
+                $description = trim($post['description']);
+            }
 
             $jetonRecu = $post['csrf_publication'] ?? null;
             $jetonSession = $_SESSION['csrf_publication'] ?? null;
+
+            // preg_match_all compte les caractères (un accent compte pour un)
+            // et renvoie false si le texte n'est pas en UTF-8
+            $longueurTitre = preg_match_all('/./us', $titre);
+            $longueurDescription = preg_match_all('/./us', $description);
+            $descriptionNonTexte = isset($post['description']) && !is_string($post['description']);
 
             if (empty($post) && empty($_FILES)) {
                 $erreur = 'Aucune vidéo reçue. Vérifiez la limite de taille d’envoi.';
@@ -96,25 +103,12 @@ class ControllerVideo extends Controller
             ) {
                 http_response_code(403);
                 $erreur = 'Le formulaire a expiré. Réessayez.';
+            } elseif ($titre === '' || $longueurTitre === false || $longueurTitre > 100) {
+                $erreur = 'Saisissez un titre valide de 100 caractères maximum.';
+            } elseif ($descriptionNonTexte || $longueurDescription === false || $longueurDescription > 1000) {
+                $erreur = 'Saisissez une description valide de 1 000 caractères maximum.';
             } else {
-                $longueurTitre = preg_match_all('/./us', $titre);
-                $longueurDescription = preg_match_all('/./us', $description);
-
-                if (
-                    $titre === ''
-                    || $longueurTitre === false
-                    || $longueurTitre > 100
-                ) {
-                    $erreur = 'Saisissez un titre valide de 100 caractères maximum.';
-                } elseif (
-                    (isset($post['description']) && !is_string($post['description']))
-                    || $longueurDescription === false
-                    || $longueurDescription > 1000
-                ) {
-                    $erreur = 'Saisissez une description valide de 1 000 caractères maximum.';
-                } else {
-                    $erreur = $this->enregistrerPublication($titre, $description);
-                }
+                $erreur = $this->enregistrerPublication($titre, $description);
 
                 if ($erreur === null) {
                     unset($_SESSION['csrf_publication']);
@@ -163,30 +157,20 @@ class ControllerVideo extends Controller
             return 'Sélectionnez une vidéo.';
         }
 
-        if (
-            $codeEnvoi === UPLOAD_ERR_INI_SIZE
-            || $codeEnvoi === UPLOAD_ERR_FORM_SIZE
-        ) {
+        if ($codeEnvoi === UPLOAD_ERR_INI_SIZE || $codeEnvoi === UPLOAD_ERR_FORM_SIZE) {
             return 'La vidéo dépasse la limite de taille d’envoi.';
         }
 
         $cheminTemporaire = $fichier['tmp_name'] ?? null;
 
-        if (
-            $codeEnvoi !== UPLOAD_ERR_OK
-            || !is_string($cheminTemporaire)
-            || !is_uploaded_file($cheminTemporaire)
-        ) {
+        if ($codeEnvoi !== UPLOAD_ERR_OK || !is_string($cheminTemporaire) || !is_uploaded_file($cheminTemporaire)) {
             return 'L’envoi de la vidéo a échoué.';
         }
 
         $taille = $fichier['size'] ?? null;
+        $tailleMax = 100 * 1024 * 1024; // 100 Mio
 
-        if (
-            !is_int($taille)
-            || $taille <= 0
-            || $taille > 100 * 1024 * 1024
-        ) {
+        if (!is_int($taille) || $taille <= 0 || $taille > $tailleMax) {
             return 'Sélectionnez une vidéo non vide de 100 Mio maximum.';
         }
 
@@ -196,28 +180,26 @@ class ControllerVideo extends Controller
             return 'Le stockage des vidéos est indisponible.';
         }
 
+        // Type réel du fichier => extension utilisée pour l'enregistrer
+        $formatsAutorises = array(
+            'video/mp4' => 'mp4',
+            'video/webm' => 'webm',
+            'video/quicktime' => 'mov'
+        );
+
+        // Reste null tant que le fichier n'a pas été déplacé dans videos/
         $fichierStocke = null;
 
         try {
-            $formatsAutorises = array(
-                'video/mp4' => 'mp4',
-                'video/webm' => 'webm',
-                'video/quicktime' => 'mov'
-            );
-
             $type = (new finfo(FILEINFO_MIME_TYPE))
                 ->file($cheminTemporaire);
 
-            if (
-                $type === false
-                || !isset($formatsAutorises[$type])
-            ) {
+            if ($type === false || !isset($formatsAutorises[$type])) {
                 return 'Sélectionnez une vidéo au format MP4, WebM ou MOV.';
             }
 
-            $nomFichier = bin2hex(random_bytes(16))
-                . '.'
-                . $formatsAutorises[$type];
+            // Nom aléatoire pour éviter que deux envois portent le même nom.
+            $nomFichier = bin2hex(random_bytes(16)) . '.' . $formatsAutorises[$type];
 
             $destination = $dossier . $nomFichier;
 
@@ -240,18 +222,13 @@ class ControllerVideo extends Controller
             $managerVideo->enregistrerVideo($video);
 
         } catch (Throwable $e) {
-            if (
-                $fichierStocke !== null
-                && !@unlink($fichierStocke)
-            ) {
-                error_log(
-                    'Impossible de supprimer une vidéo après un échec de publication.'
-                );
+            // En cas d'échec, on supprime le fichier déjà déplacé pour ne pas
+            // garder une vidéo qui n'est pas enregistrée dans la base
+            if ($fichierStocke !== null && !@unlink($fichierStocke)) {
+                error_log('Impossible de supprimer une vidéo après un échec de publication.');
             }
 
-            error_log(
-                'Échec de publication vidéo : ' . get_class($e)
-            );
+            error_log('Échec de publication vidéo : ' . get_class($e));
 
             return 'Impossible d’enregistrer la vidéo. Réessayez.';
         }
