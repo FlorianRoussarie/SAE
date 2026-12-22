@@ -76,13 +76,14 @@ class ControllerVideo extends Controller
         if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $post = $this->getPost() ?? array();
 
-            $titre = is_string($post['titre'] ?? null)
-                ? trim($post['titre'])
-                : '';
+            // Un champ absent ou qui n'est pas du texte reste vide
+            if (is_string($post['titre'] ?? null)) {
+                $titre = trim($post['titre']);
+            }
 
-            $description = is_string($post['description'] ?? null)
-                ? trim($post['description'])
-                : '';
+            if (is_string($post['description'] ?? null)) {
+                $description = trim($post['description']);
+            }
 
             $jetonRecu = $post['csrf_publication'] ?? null;
             $jetonSession = $_SESSION['csrf_publication'] ?? null;
